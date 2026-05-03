@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matdata Marg — India Election Guide</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        :root {
+            --primary: #1A3A6B;
+            --accent: #FF8C00;
+            --success: #2E7D32;
+            --bg-page: #F5F6FA;
+            --bg-card: #FFFFFF;
+            --text-primary: #1A1A2E;
+            --text-secondary: #555770;
+            --border: #DDE1EC;
+            --font-body: 'Noto Sans', sans-serif;
+            --font-heading: 'Source Serif 4', serif;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: var(--font-body); background-color: var(--bg-page); color: var(--text-primary); line-height: 1.6; }
+        h1, h2, h3, h4, h5, h6 { font-family: var(--font-heading); color: var(--primary); margin-bottom: 1rem; }
+        a { color: var(--primary); text-decoration: none; cursor: pointer; }
+        a:hover { text-decoration: underline; }
+        button { font-family: var(--font-body); cursor: pointer; border: none; font-weight: 600; transition: background-color 0.2s ease, opacity 0.2s ease; border-radius: 4px; padding: 0.75rem 1.5rem; }
+        .btn-primary { background-color: var(--primary); color: white; }
+        .btn-accent { background-color: var(--accent); color: white; }
+        .btn-outline { background-color: transparent; border: 1px solid var(--primary); color: var(--primary); }
+        .btn-primary:hover, .btn-accent:hover { opacity: 0.9; }
+        .btn-outline:hover { background-color: var(--primary); color: white; }
+        
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1rem; }
+        .card { background-color: var(--bg-card); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; }
+        .grid { display: grid; gap: 1.5rem; }
+        .grid-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 1.5rem; }
+        .flex { display: flex; }
+        .flex-col { display: flex; flex-direction: column; }
+        .items-center { align-items: center; }
+        .justify-between { justify-content: space-between; }
+        .justify-center { justify-content: center; }
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 0.5rem; } .mt-2 { margin-top: 1rem; } .mt-4 { margin-top: 2rem; } .mt-8 { margin-top: 4rem; }
+        .mb-1 { margin-bottom: 0.5rem; } .mb-2 { margin-bottom: 1rem; } .mb-4 { margin-bottom: 2rem; } .mb-8 { margin-bottom: 4rem; }
+        .p-4 { padding: 1.5rem; } .py-4 { padding-top: 1.5rem; padding-bottom: 1.5rem; } .py-8 { padding-top: 4rem; padding-bottom: 4rem; }
+        
+        /* Layout specific styles */
+        .navbar { background-color: white; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+        .nav-inner { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+        .nav-brand { display: flex; align-items: center; gap: 0.75rem; }
+        .nav-title { font-family: var(--font-heading); font-size: 1.25rem; font-weight: 700; color: var(--primary); }
+        .nav-tagline { font-size: 0.75rem; color: var(--text-secondary); display: block; }
+        .nav-links { display: flex; gap: 1.5rem; align-items: center; }
+        .nav-link { font-weight: 600; color: var(--text-secondary); padding: 0.5rem 0; }
+        .nav-link.active { color: var(--primary); border-bottom: 2px solid var(--accent); }
+        .helpline-badge { background-color: var(--accent); color: white; padding: 0.25rem 0.75rem; border-radius: 9999px; font-size: 0.875rem; font-weight: 700; }
+        .mobile-menu-btn { display: none; background: none; border: none; font-size: 1.5rem; color: var(--primary); }
+        
+        .footer { background-color: var(--primary); color: white; padding: 3rem 0 1.5rem 0; margin-top: 4rem; }
+        .footer a { color: #DDE1EC; }
+        .footer a:hover { color: white; }
+        .footer-hr { border: 0; border-top: 1px solid rgba(255,255,255,0.2); margin: 2rem 0; }
+        
+        @media (max-width: 768px) {
+            .nav-links { display: none; }
+            .mobile-menu-btn { display: block; }
+            .nav-links.mobile-open { display: flex; flex-direction: column; position: absolute; top: 100%; left: 0; right: 0; background: white; padding: 1rem; border-bottom: 1px solid var(--border); box-shadow: 0 4px 6px rgba(0,0,0,0.05); align-items: flex-start; }
+            .grid-12 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const statesAndDistricts = {
+            "Andhra Pradesh": ["Alluri Sitharama Raju", "Anakapalli", "Anantapur", "Annamayya", "Bapatla", "Chittoor", "East Godavari", "Eluru", "Guntur", "Kakinada", "Konaseema", "Krishna", "Kurnool", "Nandyal", "NTR District", "Palnadu", "Parvathipuram Manyam", "Prakasam", "Sri Balaji", "Sri Sathya Sai", "Srikakulam", "Tirupati", "Visakhapatnam", "Vizianagaram", "West Godavari", "YSR Kadapa"],
+            "Arunachal Pradesh": ["Anjaw", "Changlang", "Dibang Valley", "East Kameng", "East Siang", "Kamle", "Kra Daadi", "Kurung Kumey", "Lepa Rada", "Lohit", "Longding", "Lower Dibang Valley", "Lower Siang", "Lower Subansiri", "Namsai", "Pakke Kessang", "Papum Pare", "Shi Yomi", "Siang", "Tawang", "Tirap", "Upper Siang", "Upper Subansiri", "West Kameng", "West Siang"],
+            "Assam": ["Bajali", "Baksa", "Barpeta", "Biswanath", "Bongaigaon", "Cachar", "Charaideo", "Chirang", "Darrang", "Dhemaji", "Dhubri", "Dibrugarh", "Dima Hasao", "Goalpara", "Golaghat", "Hailakandi", "Hojai", "Jorhat", "Kamrup", "Kamrup Metropolitan", "Karbi Anglong", "Karimganj", "Kokrajhar", "Lakhimpur", "Majuli", "Morigaon", "Nagaon", "Nalbari", "Sivasagar", "Sonitpur", "South Salmara-Mankachar", "Tinsukia", "Udalguri", "West Karbi Anglong"],
+            "Bihar": ["Araria", "Arwal", "Aurangabad", "Banka", "Begusarai", "Bhagalpur", "Bhojpur", "Buxar", "Darbhanga", "East Champaran", "Gaya", "Gopalganj", "Jamui", "Jehanabad", "Kaimur", "Katihar", "Khagaria", "Kishanganj", "Lakhisarai", "Madhepura", "Madhubani", "Munger", "Muzaffarpur", "Nalanda", "Nawada", "Patna", "Purnia", "Rohtas", "Saharsa", "Samastipur", "Saran", "Sheikhpura", "Sheohar", "Sitamarhi", "Siwan", "Supaul", "Vaishali", "West Champaran"],
+            "Chhattisgarh": ["Balod", "Baloda Bazar", "Balrampur", "Bastar", "Bemetara", "Bijapur", "Bilaspur", "Dantewada", "Dhamtari", "Durg", "Gariaband", "Gaurela-Pendra-Marwahi", "Janjgir-Champa", "Jashpur", "Kabirdham", "Kanker", "Khairagarh", "Kondagaon", "Korba", "Koriya", "Mahasamund", "Manendragarh", "Mohla-Manpur", "Mungeli", "Narayanpur", "Raigarh", "Raipur", "Rajnandgaon", "Sakti", "Sarangarh-Bilaigarh", "Sukma", "Surajpur", "Surguja"],
+            "Goa": ["North Goa", "South Goa"],
+            "Gujarat": ["Ahmedabad", "Amreli", "Anand", "Aravalli", "Banaskantha", "Bharuch", "Bhavnagar", "Botad", "Chhota Udaipur", "Dahod", "Dang", "Devbhoomi Dwarka", "Gandhinagar", "Gir Somnath", "Jamnagar", "Junagadh", "Kheda", "Kutch", "Mahisagar", "Mehsana", "Morbi", "Narmada", "Navsari", "Panchmahal", "Patan", "Porbandar", "Rajkot", "Sabarkantha", "Surat", "Surendranagar", "Tapi", "Vadodara", "Valsad"],
+            "Haryana": ["Ambala", "Bhiwani", "Charkhi Dadri", "Faridabad", "Fatehabad", "Gurugram", "Hisar", "Jhajjar", "Jind", "Kaithal", "Karnal", "Kurukshetra", "Mahendragarh", "Nuh", "Palwal", "Panchkula", "Panipat", "Rewari", "Rohtak", "Sirsa", "Sonipat", "Yamunanagar"],
+            "Himachal Pradesh": ["Bilaspur", "Chamba", "Hamirpur", "Kangra", "Kinnaur", "Kullu", "Lahaul and Spiti", "Mandi", "Shimla", "Sirmaur", "Solan", "Una"],
+            "Jharkhand": ["Bokaro", "Chatra", "Deoghar", "Dhanbad", "Dumka", "East Singhbhum", "Garhwa", "Giridih", "Godda", "Gumla", "Hazaribagh", "Jamtara", "Khunti", "Koderma", "Latehar", "Lohardaga", "Pakur", "Palamu", "Ramgarh", "Ranchi", "Sahebganj", "Seraikela Kharsawan", "Simdega", "West Singhbhum"],
+            "Karnataka": ["Bengaluru Urban", "Bengaluru Rural", "Mysuru", "Tumkuru", "Kolar", "Chikkaballapura", "Ramanagara", "Mandya", "Hassan", "Chamarajanagar", "Kodagu", "Shivamogga", "Chikkamagaluru", "Dakshina Kannada", "Udupi", "Uttara Kannada", "Haveri", "Dharwad", "Gadag", "Belagavi", "Vijayapura", "Bagalkot", "Bidar", "Kalaburagi", "Yadgir", "Raichur", "Koppal", "Ballari", "Chitradurga", "Davanagere"],
+            "Kerala": ["Alappuzha", "Ernakulam", "Idukki", "Kannur", "Kasaragod", "Kollam", "Kottayam", "Kozhikode", "Malappuram", "Palakkad", "Pathanamthitta", "Thiruvananthapuram", "Thrissur", "Wayanad"],
+            "Madhya Pradesh": ["Agar Malwa", "Alirajpur", "Anuppur", "Ashoknagar", "Balaghat", "Barwani", "Betul", "Bhind", "Bhopal", "Burhanpur", "Chhatarpur", "Chhindwara", "Damoh", "Datia", "Dewas", "Dhar", "Dindori", "Guna", "Gwalior", "Harda", "Hoshangabad (Narmadapuram)", "Indore", "Jabalpur", "Jhabua", "Katni", "Khandwa", "Khargone", "Mandla", "Mandsaur", "Morena", "Narsinghpur", "Neemuch", "Niwari", "Panna", "Raisen", "Rajgarh", "Ratlam", "Rewa", "Sagar", "Satna", "Sehore", "Seoni", "Shahdol", "Shajapur", "Sheopur", "Shivpuri", "Sidhi", "Singrauli", "Tikamgarh", "Ujjain", "Umaria", "Vidisha"],
+            "Maharashtra": ["Pune", "Mumbai City", "Mumbai Suburban", "Nagpur", "Nashik", "Thane", "Aurangabad", "Solapur", "Kolhapur", "Satara", "Sangli", "Ahmednagar", "Jalgaon", "Dhule", "Nanded", "Latur", "Osmanabad", "Beed", "Parbhani", "Hingoli", "Buldhana", "Akola", "Washim", "Amravati", "Yavatmal", "Wardha", "Chandrapur", "Gadchiroli", "Gondia", "Bhandara", "Ratnagiri", "Raigad", "Sindhudurg", "Palghar"],
+            "Manipur": ["Bishnupur", "Chandel", "Churachandpur", "Imphal East", "Imphal West", "Jiribam", "Kakching", "Kamjong", "Kangpokpi", "Noney", "Pherzawl", "Senapati", "Tamenglong", "Tengnoupal", "Thoubal", "Ukhrul"],
+            "Meghalaya": ["East Garo Hills", "East Jaintia Hills", "East Khasi Hills", "Eastern West Khasi Hills", "North Garo Hills", "Ri Bhoi", "South Garo Hills", "South West Garo Hills", "South West Khasi Hills", "West Garo Hills", "West Jaintia Hills", "West Khasi Hills"],
+            "Mizoram": ["Aizawl", "Champhai", "Hnahthial", "Khawzawl", "Kolasib", "Lawngtlai", "Lunglei", "Mamit", "Saiha", "Saitual", "Serchhip"],
+            "Nagaland": ["Dimapur", "Kiphire", "Kohima", "Longleng", "Mokokchung", "Mon", "Noklak", "Peren", "Phek", "Shamator", "Tseminyu", "Tuensang", "Wokha", "Zunheboto"],
+            "Odisha": ["Angul", "Balangir", "Balasore", "Bargarh", "Bhadrak", "Boudh", "Cuttack", "Deogarh", "Dhenkanal", "Gajapati", "Ganjam", "Jagatsinghpur", "Jajpur", "Jharsuguda", "Kalahandi", "Kandhamal", "Kendrapara", "Kendujhar", "Khordha", "Koraput", "Malkangiri", "Mayurbhanj", "Nabarangpur", "Nayagarh", "Nuapada", "Puri", "Rayagada", "Sambalpur", "Sonepur", "Sundargarh"],
+            "Punjab": ["Amritsar", "Barnala", "Bathinda", "Faridkot", "Fatehgarh Sahib", "Fazilka", "Ferozepur", "Gurdaspur", "Hoshiarpur", "Jalandhar", "Kapurthala", "Ludhiana", "Malerkotla", "Mansa", "Moga", "Mohali", "Muktsar", "Pathankot", "Patiala", "Rupnagar", "Sangrur", "Shaheed Bhagat Singh Nagar", "Tarn Taran"],
+            "Rajasthan": ["Ajmer", "Alwar", "Banswara", "Baran", "Barmer", "Bharatpur", "Bhilwara", "Bikaner", "Bundi", "Chittorgarh", "Churu", "Dausa", "Dholpur", "Dungarpur", "Hanumangarh", "Jaipur", "Jaisalmer", "Jalore", "Jhalawar", "Jhunjhunu", "Jodhpur", "Karauli", "Kota", "Nagaur", "Pali", "Pratapgarh", "Rajsamand", "Sawai Madhopur", "Sikar", "Sirohi", "Sri Ganganagar", "Tonk", "Udaipur"],
+            "Sikkim": ["East Sikkim", "North Sikkim", "Pakyong", "Soreng", "South Sikkim", "West Sikkim"],
+            "Tamil Nadu": ["Chennai", "Coimbatore", "Madurai", "Tiruchirappalli", "Salem", "Tirunelveli", "Vellore", "Erode", "Tiruppur", "Kancheepuram", "Thanjavur", "Sivaganga", "Virudhunagar", "Ramanathapuram", "Thoothukudi", "Nagapattinam", "Cuddalore", "Villupuram", "Dharmapuri", "Krishnagiri", "Namakkal", "Karur", "Perambalur", "Ariyalur", "Tiruvallur", "Pudukkottai", "Theni", "Dindigul", "The Nilgiris", "Tiruvannamalai", "Ranipet", "Chengalpattu", "Kallakurichi", "Tenkasi", "Tirupathur", "Mayiladuthurai"],
+            "Telangana": ["Adilabad", "Bhadradri Kothagudem", "Hanumakonda", "Hyderabad", "Jagtial", "Jangaon", "Jayashankar Bhupalpally", "Jogulamba Gadwal", "Kamareddy", "Karimnagar", "Khammam", "Kumuram Bheem Asifabad", "Mahabubabad", "Mahabubnagar", "Mancherial", "Medak", "Medchal-Malkajgiri", "Mulugu", "Nagarkurnool", "Nalgonda", "Narayanpet", "Nirmal", "Nizamabad", "Peddapalli", "Rajanna Sircilla", "Rangareddy", "Sangareddy", "Siddipet", "Suryapet", "Vikarabad", "Wanaparthy", "Warangal", "Yadadri Bhuvanagiri"],
+            "Tripura": ["Dhalai", "Gomati", "Khowai", "North Tripura", "Sepahijala", "South Tripura", "Sipahijala", "Unakoti", "West Tripura"],
+            "Uttar Pradesh": ["Agra", "Aligarh", "Ambedkar Nagar", "Amethi", "Amroha", "Auraiya", "Ayodhya", "Azamgarh", "Baghpat", "Bahraich", "Ballia", "Balrampur", "Banda", "Barabanki", "Bareilly", "Basti", "Bhadohi", "Bijnor", "Budaun", "Bulandshahr", "Chandauli", "Chitrakoot", "Deoria", "Etah", "Etawah", "Farrukhabad", "Fatehpur", "Firozabad", "Gautam Buddha Nagar", "Ghaziabad", "Ghazipur", "Gonda", "Gorakhpur", "Hamirpur", "Hapur", "Hardoi", "Hathras", "Jalaun", "Jaunpur", "Jhansi", "Kannauj", "Kanpur Dehat", "Kanpur Nagar", "Kasganj", "Kaushambi", "Kushinagar", "Lakhimpur Kheri", "Lalitpur", "Lucknow", "Maharajganj", "Mahoba", "Mainpuri", "Mathura", "Mau", "Meerut", "Mirzapur", "Moradabad", "Muzaffarnagar", "Pilibhit", "Pratapgarh", "Prayagraj", "Rae Bareli", "Rampur", "Saharanpur", "Sambhal", "Sant Kabir Nagar", "Shahjahanpur", "Shamli", "Shravasti", "Siddharthnagar", "Sitapur", "Sonbhadra", "Sultanpur", "Unnao", "Varanasi"],
+            "Uttarakhand": ["Almora", "Bageshwar", "Chamoli", "Champawat", "Dehradun", "Haridwar", "Nainital", "Pauri Garhwal", "Pithoragarh", "Rudraprayag", "Tehri Garhwal", "Udham Singh Nagar", "Uttarkashi"],
+            "West Bengal": ["Alipurduar", "Bankura", "Birbhum", "Cooch Behar", "Dakshin Dinajpur", "Darjeeling", "Hooghly", "Howrah", "Jalpaiguri", "Jhargram", "Kalimpong", "Kolkata", "Malda", "Murshidabad", "Nadia", "North 24 Parganas", "Paschim Bardhaman", "Paschim Medinipur", "Purba Bardhaman", "Purba Medinipur", "Purulia", "South 24 Parganas", "Uttar Dinajpur"],
+            "Delhi": ["Central Delhi", "East Delhi", "New Delhi", "North Delhi", "North East Delhi", "North West Delhi", "Shahdara", "South Delhi", "South East Delhi", "South West Delhi", "West Delhi"],
+            "Jammu & Kashmir": ["Anantnag", "Bandipora", "Baramulla", "Budgam", "Doda", "Ganderbal", "Jammu", "Kathua", "Kishtwar", "Kulgam", "Kupwara", "Poonch", "Pulwama", "Rajouri", "Ramban", "Reasi", "Samba", "Shopian", "Srinagar", "Udhampur"],
+            "Ladakh": ["Kargil", "Leh"],
+            "Chandigarh": ["Chandigarh"],
+            "Puducherry": ["Karaikal", "Mahe", "Puducherry", "Yanam"],
+            "Dadra & Nagar Haveli and Daman & Diu": ["Dadra & Nagar Haveli", "Daman", "Diu"],
+            "Andaman & Nicobar Islands": ["Nicobar", "North & Middle Andaman", "South Andaman"],
+            "Lakshadweep": ["Lakshadweep"]
+        };
+
+        // --- COMPONENTS ---
+        const Home = ({ navigate }) => (
+            <div>
+                <section className="py-8 text-center" style={{ backgroundColor: 'var(--primary)', color: 'white' }}>
+                    <div className="container">
+                        <h1 style={{ color: 'white', fontSize: '3rem', marginBottom: '1rem' }}>Welcome to Matdata Marg</h1>
+                        <p style={{ fontSize: '1.25rem', marginBottom: '2rem', maxWidth: '800px', margin: '0 auto 2rem' }}>
+                            Your comprehensive guide to participating in the world's largest democracy. Empowering citizens with knowledge for a stronger India.
+                        </p>
+                        <div className="flex justify-center" style={{ gap: '1rem', flexWrap: 'wrap' }}>
+                            <button className="btn-accent" style={{ fontSize: '1.125rem' }} onClick={() => navigate('new_voter')}>Register as Voter</button>
+                            <button className="btn-outline" style={{ borderColor: 'white', color: 'white', fontSize: '1.125rem' }} onClick={() => navigate('booth')}>Find Polling Booth</button>
+                        </div>
+                    </div>
+                </section>
+                <section className="py-8 container">
+                    <h2 className="text-center mb-4">How can we help you today?</h2>
+                    <div className="grid grid-12">
+                        <div className="card text-center" style={{ gridColumn: 'span 4', cursor: 'pointer' }} onClick={() => navigate('voting_day')}>
+                            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🗳️</div>
+                            <h3>Voting Day Guide</h3>
+                            <p style={{ color: 'var(--text-secondary)' }}>Know what to carry, what to expect, and step-by-step voting process.</p>
+                        </div>
+                        <div className="card text-center" style={{ gridColumn: 'span 4', cursor: 'pointer' }} onClick={() => navigate('evm')}>
+                            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>📠</div>
+                            <h3>EVM Explainer</h3>
+                            <p style={{ color: 'var(--text-secondary)' }}>Understand how Electronic Voting Machines and VVPATs work securely.</p>
+                        </div>
+                        <div className="card text-center" style={{ gridColumn: 'span 4', cursor: 'pointer' }} onClick={() => navigate('myth')}>
+                            <div style={{ fontSize: '3rem', marginBottom: '1rem' }}>🛡️</div>
+                            <h3>Fact vs Myth</h3>
+                            <p style={{ color: 'var(--text-secondary)' }}>Clear your doubts and know the truth about election processes.</p>
+                        </div>
+                    </div>
+                </section>
+                <section className="py-8" style={{ backgroundColor: '#e9ecef' }}>
+                     <div className="container text-center">
+                         <h2 className="mb-2">Are you an aware citizen?</h2>
+                         <p className="mb-4">Elections belong to the people. It's your decision.</p>
+                         <button className="btn-primary" onClick={() => navigate('rights')}>Know Your Rights</button>
+                     </div>
+                </section>
+            </div>
+        );
+
+        const ChoosePath = ({ navigate }) => (
+            <div className="container py-8">
+                <h1 className="text-center mb-4">Choose Your Path</h1>
+                <p className="text-center">Select an option below to get started.</p>
+            </div>
+        );
+
+        const BoothLocator = () => {
+            const [selectedState, setSelectedState] = useState('');
+            const [selectedDistrict, setSelectedDistrict] = useState('');
+
+            return (
+                <div className="container py-8">
+                    <h1 className="mb-4">Find Your Polling Booth</h1>
+                    <div className="card mb-4">
+                        <h3 className="mb-2">Search by State & District</h3>
+                        <div className="grid grid-12">
+                            <div style={{ gridColumn: 'span 6' }}>
+                                <label className="mb-1" style={{ display: 'block', fontWeight: 'bold' }}>State</label>
+                                <select 
+                                    className="p-4" 
+                                    style={{ width: '100%', borderRadius: '4px', border: '1px solid var(--border)' }}
+                                    value={selectedState}
+                                    onChange={(e) => { setSelectedState(e.target.value); setSelectedDistrict(''); }}
+                                >
+                                    <option value="">-- Select State --</option>
+                                    {Object.keys(statesAndDistricts).sort().map(s => <option key={s} value={s}>{s}</option>)}
+                                </select>
+                            </div>
+                            <div style={{ gridColumn: 'span 6' }}>
+                                <label className="mb-1" style={{ display: 'block', fontWeight: 'bold' }}>District</label>
+                                <select 
+                                    className="p-4" 
+                                    style={{ width: '100%', borderRadius: '4px', border: '1px solid var(--border)' }}
+                                    value={selectedDistrict}
+                                    onChange={(e) => setSelectedDistrict(e.target.value)}
+                                    disabled={!selectedState}
+                                >
+                                    <option value="">-- Select District --</option>
+                                    {selectedState ? statesAndDistricts[selectedState].map(d => <option key={d} value={d}>{d}</option>) : null}
+                                </select>
+                            </div>
+                        </div>
+                        <div className="mt-4 text-center">
+                            <button className="btn-primary" disabled={!selectedState || !selectedDistrict} onClick={() => alert('This is a mock implementation. Normally this would query the ECI database.')}>
+                                Search Booth
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        const NewVoterGuide = () => (
+            <div className="container py-8">
+                <h1 className="mb-4">Register as a New Voter</h1>
+                <div className="card">
+                    <h2 className="mb-2">Eligibility</h2>
+                    <ul style={{ paddingLeft: '1.5rem', marginBottom: '1.5rem' }}>
+                        <li>You must be an Indian citizen.</li>
+                        <li>You must be 18 years of age on the qualifying date (typically Jan 1st of the year of revision of electoral roll).</li>
+                        <li>You must be an ordinary resident of the polling area.</li>
+                    </ul>
+                    <h2 className="mb-2">Required Documents</h2>
+                    <ul style={{ paddingLeft: '1.5rem', marginBottom: '1.5rem' }}>
+                        <li>Passport size photograph</li>
+                        <li>Proof of Age (Birth certificate, Passport, PAN Card, etc.)</li>
+                        <li>Proof of Residence (Ration card, Passport, Driving License, etc.)</li>
+                    </ul>
+                    <div className="text-center p-4" style={{ backgroundColor: 'var(--bg-page)', borderRadius: '8px' }}>
+                        <h3 className="mb-2">Apply Online via Form 6</h3>
+                        <p className="mb-2">Visit the official Voter Portal to submit your application online.</p>
+                        <a href="https://voters.eci.gov.in/" target="_blank" className="btn-accent" style={{ display: 'inline-block', padding: '0.75rem 1.5rem', borderRadius: '4px', fontWeight: '600' }}>Visit Voters Portal</a>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const VotingDayGuide = () => (
+            <div className="container py-8">
+                <h1 className="mb-4">Voting Day Guide</h1>
+                <div className="grid grid-12">
+                    <div className="card" style={{ gridColumn: 'span 6' }}>
+                        <h2 className="mb-2">What to Carry</h2>
+                        <ul style={{ paddingLeft: '1.5rem', lineHeight: '2' }}>
+                            <li>EPIC (Voter ID Card) OR</li>
+                            <li>Aadhaar Card</li>
+                            <li>PAN Card</li>
+                            <li>Driving License</li>
+                            <li>Passport</li>
+                            <li>MGNREGA Job Card</li>
+                            <li>Passbook with photograph issued by Bank/Post Office</li>
+                        </ul>
+                    </div>
+                    <div className="card" style={{ gridColumn: 'span 6' }}>
+                        <h2 className="mb-2">Step-by-Step Process</h2>
+                        <ol style={{ paddingLeft: '1.5rem', lineHeight: '2' }}>
+                            <li><strong>First Polling Officer:</strong> Checks your name on voter list and ID proof.</li>
+                            <li><strong>Second Polling Officer:</strong> Inks your finger, gives you a slip, and takes your signature on a register.</li>
+                            <li><strong>Third Polling Officer:</strong> Takes the slip and checks the ink on your finger.</li>
+                            <li><strong>Voting Compartment:</strong> Press the button on EVM against your chosen symbol. Check the VVPAT slip within 7 seconds.</li>
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const EvmExplainer = () => (
+            <div className="container py-8 text-center">
+                <h1 className="mb-4">Understanding EVM & VVPAT</h1>
+                <div className="card inline-block text-left" style={{ maxWidth: '800px', margin: '0 auto' }}>
+                    <h3 className="mb-2">EVM (Electronic Voting Machine)</h3>
+                    <p className="mb-4">It consists of a Control Unit and a Ballot Unit. It guarantees one person, one vote, stopping proxy voting and ensuring counting speed.</p>
+                    
+                    <h3 className="mb-2">VVPAT (Voter Verifiable Paper Audit Trail)</h3>
+                    <p>It allows the voters to verify that their votes are cast as intended. A paper slip is generated bearing the name and symbol of the candidate along with serial number.</p>
+                </div>
+            </div>
+        );
+
+        const MythBuster = () => (
+            <div className="container py-8">
+                <h1 className="mb-4 text-center">Fact vs Myth</h1>
+                <div className="card mb-4">
+                    <h3 style={{ color: 'var(--accent)' }}>Myth: EVMs can be hacked.</h3>
+                    <h4 style={{ color: 'var(--success)', marginTop: '0.5rem' }}>Fact:</h4>
+                    <p>EVMs are standalone machines without any network connectivity. They cannot be connected via Wi-Fi, Bluetooth, or internet, making remote hacking impossible.</p>
+                </div>
+                <div className="card mb-4">
+                    <h3 style={{ color: 'var(--accent)' }}>Myth: You can't vote if you don't have a Voter ID card (EPIC).</h3>
+                    <h4 style={{ color: 'var(--success)', marginTop: '0.5rem' }}>Fact:</h4>
+                    <p>If your name is on the electoral roll, you can use 11 other alternative photo identity documents like Aadhaar, PAN card, Passport, driving license, etc.</p>
+                </div>
+            </div>
+        );
+
+        const KnowYourRights = () => (
+            <div className="container py-8">
+                <h1 className="mb-4">Know Your Rights</h1>
+                <div className="grid grid-12">
+                    <div className="card" style={{ gridColumn: 'span 4' }}>
+                        <h3>Right to Know</h3>
+                        <p className="mt-2 text-secondary">You have the right to know the financial background and criminal history of the candidates.</p>
+                    </div>
+                    <div className="card" style={{ gridColumn: 'span 4' }}>
+                        <h3>NOTA</h3>
+                        <p className="mt-2 text-secondary">None Of The Above. You have the right to reject all candidates in your constituency without losing your vote.</p>
+                    </div>
+                    <div className="card" style={{ gridColumn: 'span 4' }}>
+                        <h3>Tendered Vote</h3>
+                        <p className="mt-2 text-secondary">If someone has already voted in your name, you can still cast a 'tendered vote' using a paper ballot.</p>
+                    </div>
+                </div>
+            </div>
+        );
+
+        const Helplines = () => (
+            <div className="container py-8 text-center">
+                <h1 className="mb-4">Helplines & Support</h1>
+                <div className="card" style={{ maxWidth: '600px', margin: '0 auto' }}>
+                    <div style={{ fontSize: '4rem', color: 'var(--accent)', marginBottom: '1rem' }}>☎ 1950</div>
+                    <p className="mb-4" style={{ fontSize: '1.25rem' }}>National Voter Helpline</p>
+                    <p className="text-secondary mb-4">Call toll-free for any election-related queries, complaints, or assistance.</p>
+                    <hr className="mb-4" style={{ borderColor: 'var(--border)' }}/>
+                    <div className="flex justify-between" style={{ textAlign: 'left' }}>
+                        <div>
+                            <h4>cVIGIL App</h4>
+                            <p className="text-secondary" style={{ fontSize: '0.875rem' }}>Report Model Code of Conduct violations.</p>
+                        </div>
+                        <div>
+                            <h4>PwD App</h4>
+                            <p className="text-secondary" style={{ fontSize: '0.875rem' }}>Assistance for Persons with Disabilities.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        );
+
+        // --- APP COMPONENT ---
+        const App = () => {
+            const [currentPage, setCurrentPage] = useState('home');
+            const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+            const navigate = (page) => {
+                setCurrentPage(page);
+                setIsMobileMenuOpen(false);
+                window.scrollTo(0, 0);
+            };
+
+            const renderPage = () => {
+                switch(currentPage) {
+                    case 'home': return <Home navigate={navigate} />;
+                    case 'path': return <ChoosePath navigate={navigate} />;
+                    case 'booth': return <BoothLocator />;
+                    case 'new_voter': return <NewVoterGuide />;
+                    case 'voting_day': return <VotingDayGuide />;
+                    case 'evm': return <EvmExplainer />;
+                    case 'myth': return <MythBuster />;
+                    case 'rights': return <KnowYourRights />;
+                    case 'help': return <Helplines />;
+                    default: return <Home navigate={navigate} />;
+                }
+            };
+
+            return (
+                <div className="app-container">
+                    {/* Header */}
+                    <header className="navbar">
+                        <div className="container nav-inner">
+                            <div className="nav-brand" onClick={() => navigate('home')} style={{cursor: 'pointer'}}>
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                                    <circle cx="12" cy="12" r="10" stroke="#1A3A6B" strokeWidth="2"/>
+                                    <circle cx="12" cy="12" r="2" fill="#1A3A6B"/>
+                                    <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M4.93 19.07L19.07 4.93" stroke="#1A3A6B" strokeWidth="1"/>
+                                </svg>
+                                <div>
+                                    <div className="nav-title">Matdata Marg</div>
+                                    <span className="nav-tagline">Your Election Companion</span>
+                                </div>
+                            </div>
+                            <button className="mobile-menu-btn" aria-label="Menu" onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}>
+                                {isMobileMenuOpen ? '✕' : '☰'}
+                            </button>
+                            <nav className={`nav-links ${isMobileMenuOpen ? 'mobile-open' : ''}`}>
+                                <a className={`nav-link ${currentPage === 'home' ? 'active' : ''}`} onClick={() => navigate('home')}>Home</a>
+                                <a className={`nav-link ${currentPage === 'booth' ? 'active' : ''}`} onClick={() => navigate('booth')}>Find Booth</a>
+                                <a className={`nav-link ${currentPage === 'new_voter' ? 'active' : ''}`} onClick={() => navigate('new_voter')}>Register to Vote</a>
+                                <a className={`nav-link ${currentPage === 'voting_day' ? 'active' : ''}`} onClick={() => navigate('voting_day')}>Voting Day</a>
+                                <a className={`nav-link ${currentPage === 'help' ? 'active' : ''}`} onClick={() => navigate('help')}>Help</a>
+                                <div className="helpline-badge">Helpline: 1950</div>
+                            </nav>
+                        </div>
+                    </header>
+
+                    {/* Main Content */}
+                    <main>
+                        {renderPage()}
+                    </main>
+
+                    {/* Footer */}
+                    <footer className="footer">
+                        <div className="container">
+                            <div className="grid grid-col-2" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '2rem' }}>
+                                <div>
+                                    <div className="nav-title" style={{color: 'white', marginBottom: '1rem'}}>
+                                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" style={{display: 'inline', verticalAlign: 'middle', marginRight: '8px'}} xmlns="http://www.w3.org/2000/svg">
+                                            <circle cx="12" cy="12" r="10" stroke="white" strokeWidth="2"/>
+                                            <circle cx="12" cy="12" r="2" fill="white"/>
+                                            <path d="M12 2V22M2 12H22M4.93 4.93L19.07 19.07M4.93 19.07L19.07 4.93" stroke="white" strokeWidth="1"/>
+                                        </svg>
+                                        Matdata Marg
+                                    </div>
+                                    <p style={{fontSize: '0.875rem', color: '#DDE1EC'}}>An independent civic information guide. This is not an official Government of India website.</p>
+                                </div>
+                                <div>
+                                    <h4 style={{color: 'white', marginBottom: '1rem'}}>Quick Links</h4>
+                                    <ul style={{listStyle: 'none', display: 'flex', flexDirection: 'column', gap: '0.5rem', fontSize: '0.875rem'}}>
+                                        <li><a href="https://eci.gov.in" target="_blank">ECI Official Site</a></li>
+                                        <li><a href="https://nvsp.in" target="_blank">NVSP Portal</a></li>
+                                        <li><a href="https://voterportal.eci.gov.in" target="_blank">Voter Portal</a></li>
+                                        <li><a href="#">Report Error</a></li>
+                                    </ul>
+                                </div>
+                            </div>
+                            <hr className="footer-hr" />
+                            <div className="flex justify-between items-center" style={{fontSize: '0.875rem', color: '#DDE1EC', flexWrap: 'wrap', gap: '1rem'}}>
+                                <p>&copy; 2024-25 Matdata Marg. Information updated per ECI guidelines.</p>
+                                <p>For official and latest information, always refer to <a href="https://voters.eci.gov.in" target="_blank" style={{textDecoration: 'underline'}}>voters.eci.gov.in</a></p>
+                            </div>
+                        </div>
+                    </footer>
+                </div>
+            );
+        };
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
